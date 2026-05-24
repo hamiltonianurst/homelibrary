@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f7f3ec;
+    --ink: #1a1510;
+    --dust: #8a7f70;
+    --sage: #5a6e55;
+    --rust: #9e4a2e;
+    --gold: #b8973a;
+    --card-bg: #fff9f2;
+    --border: #e0d8cc;
+  }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--rust), var(--gold), var(--sage));
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--dust);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  h1 em { font-style: italic; color: var(--rust); }
+
+  .header-sub {
+    color: var(--dust);
+    font-size: 0.95rem;
+    max-width: 400px;
+    margin: 0 auto 2rem;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--rust);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dust);
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(247, 243, 236, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+  }
+
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  #search {
+    width: 100%;
+    padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #search:focus { border-color: var(--rust); }
+
+  .filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: var(--dust);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .filter-btn:hover { border-color: var(--rust); color: var(--rust); }
+  .filter-btn.active { background: var(--rust); color: white; border-color: var(--rust); }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+  }
+
+  .section-count {
+    font-size: 0.8rem;
+    color: var(--dust);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 3rem;
+  }
+
+  .book-card {
+    background: var(--card-bg);
+    padding: 1.25rem;
+    transition: background 0.15s;
+    cursor: default;
+    position: relative;
+  }
+
+  .book-card:hover { background: white; }
+
+  .book-spine {
+    width: 8px;
+    border-radius: 2px;
+    height: 60px;
+    margin-bottom: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .book-top {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+  }
+
+  .book-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .book-author {
+    font-size: 0.78rem;
+    color: var(--dust);
+    margin-top: 0.2rem;
+  }
+
+  .book-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    margin-top: 0.5rem;
+  }
+
+  .tag-fiction    { background: #f0ebe0; color: #7a6040; }
+  .tag-fantasy    { background: #e8eef0; color: #3a5e6a; }
+  .tag-scifi      { background: #eae8f5; color: #4a4580; }
+  .tag-classics   { background: #f0ebe0; color: #7a6040; }
+  .tag-children   { background: #eaf2e8; color: #3a6040; }
+  .tag-ya         { background: #f5eae8; color: #7a3a30; }
+  .tag-nonfiction { background: #f0ede5; color: #6a5e4a; }
+  .tag-humor      { background: #f5f0e0; color: #7a6a30; }
+  .tag-graphic    { background: #ede8f0; color: #5a4070; }
+  .tag-poetry     { background: #f0eaee; color: #6a3a55; }
+
+  .no-results {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--dust);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+  }
+
+  .shelf-section { margin-bottom: 1rem; }
+
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--dust);
+    font-size: 0.8rem;
+  }
+
+  footer strong { color: var(--ink); font-weight: 400; font-family: 'Playfair Display', serif; font-style: italic; }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="header-eyebrow">A personal collection</p>
+  <h1>My <em>Library</em></h1>
+  <p class="header-sub">Every book that has found its way to these shelves.</p>
+  <div class="stats">
+    <div class="stat"><span class="stat-num" id="total-count">—</span><span class="stat-label">Books</span></div>
+    <div class="stat"><span class="stat-num" id="author-count">—</span><span class="stat-label">Authors</span></div>
+    <div class="stat"><span class="stat-num" id="genre-count">—</span><span class="stat-label">Genres</span></div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="Search titles, authors…" autocomplete="off">
+    </div>
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="fiction">Fiction</button>
+      <button class="filter-btn" data-filter="fantasy">Fantasy</button>
+      <button class="filter-btn" data-filter="scifi">Sci-Fi</button>
+      <button class="filter-btn" data-filter="classics">Classics</button>
+      <button class="filter-btn" data-filter="children">Children's</button>
+      <button class="filter-btn" data-filter="ya">YA</button>
+      <button class="filter-btn" data-filter="nonfiction">Non-Fiction</button>
+      <button class="filter-btn" data-filter="humor">Humor</button>
+      <button class="filter-btn" data-filter="graphic">Graphic</button>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+</main>
+
+<footer>
+  <p>A library is the delivery room for the birth of ideas — <strong>Norman Cousins</strong></p>
+</footer>
+
+<script>
+const BOOKS = [
+  // === HARRY POTTER & METHODS OF RATIONALITY ===
+  { title: "Harry Potter and the Methods of Rationality (Vol. 1)", author: "Eliezer Yudkowsky", genre: "fantasy", color: "#2c3e6e" },
+  { title: "Harry Potter and the Methods of Rationality (Vol. 2)", author: "Eliezer Yudkowsky", genre: "fantasy", color: "#3e2c6e" },
+  { title: "Harry Potter and the Methods of Rationality (Vol. 3)", author: "Eliezer Yudkowsky", genre: "fantasy", color: "#6e2c3e" },
+  { title: "Harry Potter and the Methods of Rationality (Vol. 4)", author: "Eliezer Yudkowsky", genre: "fantasy", color: "#3e6e2c" },
+  { title: "Harry Potter and the Methods of Rationality (Vol. 5)", author: "Eliezer Yudkowsky", genre: "fantasy", color: "#6e5c2c" },
+  { title: "Harry Potter and the Methods of Rationality (Vol. 6)", author: "Eliezer Yudkowsky", genre: "fantasy", color: "#2c6e5c" },
+  { title: "Vermis Vol. 1", author: "Plastiboo", genre: "graphic", color: "#1a1a1a" },
+
+  // === SHELF 2 ===
+  { title: "The Tales of Beedle the Bard", author: "J.K. Rowling", genre: "fantasy", color: "#8b6914" },
+  { title: "Matilda", author: "Roald Dahl", genre: "children", color: "#e8a020" },
+  { title: "Wolfsong", author: "TJ Klune", genre: "fantasy", color: "#2a7a6a" },
+  { title: "Light from Uncommon Stars", author: "Ryka Aoki", genre: "scifi", color: "#1a4a7a" },
+  { title: "Unsong", author: "Scott Alexander", genre: "fantasy", color: "#c8d0e0" },
+  { title: "Indoor Games for Awkward Moments", author: "Ruth Blakely", genre: "nonfiction", color: "#9a8060" },
+  { title: "Fading Suns", author: "Grant Howitt & Christopher Taylor", genre: "scifi", color: "#2a4a8a" },
+  { title: "Players Handbook", author: "Jasper Fforde", genre: "fantasy", color: "#5a3a20" },
+  { title: "Red Side Story", author: "Jasper Fforde", genre: "fiction", color: "#c03020" },
+  { title: "Hyperion", author: "Dan Simmons", genre: "scifi", color: "#8060a0" },
+  { title: "The Fall of Hyperion", author: "Dan Simmons", genre: "scifi", color: "#6040a0" },
+  { title: "Spire: The City Must Fall", author: "Various", genre: "scifi", color: "#303060" },
+
+  // === SHELF 3 - CLASSICS / ACADEMIC ===
+  { title: "The Humanistic Tradition, Vol. 1", author: "Gloria K. Fiero", genre: "nonfiction", color: "#404040" },
+  { title: "The Humanistic Tradition, Vol. 2", author: "Gloria K. Fiero", genre: "nonfiction", color: "#404040" },
+  { title: "The Humanistic Tradition, Vol. 3", author: "Gloria K. Fiero", genre: "nonfiction", color: "#404040" },
+  { title: "The Humanistic Tradition, Vol. 4", author: "Gloria K. Fiero", genre: "nonfiction", color: "#404040" },
+  { title: "The Humanistic Tradition, Vol. 5", author: "Gloria K. Fiero", genre: "nonfiction", color: "#404040" },
+  { title: "The Science of the Singing Voice", author: "Titze", genre: "nonfiction", color: "#c03020" },
+  { title: "Principles of Voice Production", author: "Titze", genre: "nonfiction", color: "#204060" },
+
+  // === SHELF 4 ===
+  { title: "Time Cat", author: "Lloyd Alexander", genre: "children", color: "#d4a020" },
+  { title: "The Remarkable Journey of Prince Jen", author: "Lloyd Alexander", genre: "children", color: "#a08020" },
+  { title: "Things Fall Apart", author: "Chinua Achebe", genre: "classics", color: "#806040" },
+  { title: "The Heart Goes Last", author: "Margaret Atwood", genre: "fiction", color: "#e05030" },
+  { title: "The Confessions of Charlotte Doyle", author: "Avi", genre: "ya", color: "#c0a0c0" },
+  { title: "Blood Music", author: "Greg Bear", genre: "scifi", color: "#206040" },
+  { title: "Women of the Time", author: "Greg Bear", genre: "scifi", color: "#204060" },
+  { title: "A Graveyard for Lunatics", author: "Ray Bradbury", genre: "fiction", color: "#404a80" },
+  { title: "Gulliver's Travels", author: "Jonathan Swift", genre: "classics", color: "#8a7060" },
+  { title: "Shadow of the Giant", author: "Orson Scott Card", genre: "scifi", color: "#101060" },
+  { title: "Maps in a Mirror", author: "Orson Scott Card", genre: "scifi", color: "#101060" },
+
+  // === SHELF 5 - OSC HEAVY ===
+  { title: "Enchantment", author: "Orson Scott Card", genre: "fantasy", color: "#20406a" },
+  { title: "Finder in Exile", author: "Orson Scott Card", genre: "scifi", color: "#303070" },
+  { title: "A War of Gifts", author: "Orson Scott Card", genre: "scifi", color: "#606060" },
+  { title: "Shadow Puppets", author: "Orson Scott Card", genre: "scifi", color: "#202060" },
+  { title: "Ender's Shadow", author: "Orson Scott Card", genre: "scifi", color: "#1a1a50" },
+  { title: "When Will Jesus Bring the Pork Chops?", author: "George Carlin", genre: "humor", color: "#c02020" },
+  { title: "Don Quixote", author: "Miguel de Cervantes", genre: "classics", color: "#c05030" },
+  { title: "Unconfessed", author: "Yvette Christiaanse", genre: "fiction", color: "#a06050" },
+  { title: "Black Coffee", author: "Agatha Christie", genre: "fiction", color: "#1a1a1a" },
+  { title: "Ramona Forever", author: "Beverly Cleary", genre: "children", color: "#4080c0" },
+  { title: "I Am the Cheese", author: "Robert Cormier", genre: "ya", color: "#b0a020" },
+  { title: "Frenchtown Summer", author: "Robert Cormier", genre: "ya", color: "#806040" },
+  { title: "Born to Be Wild", author: "Catherine Coulter", genre: "fiction", color: "#204060" },
+  { title: "The Wonderful Story of Henry Sugar", author: "Roald Dahl", genre: "fiction", color: "#407040" },
+  { title: "House of Leaves", author: "Mark Z. Danielewski", genre: "fiction", color: "#1a1a1a" },
+  { title: "Sweetbitter", author: "Stephanie Danler", genre: "fiction", color: "#e06080" },
+
+  // === SHELF 6 - BRIAN JACQUES / CLASSICS ===
+  { title: "Les Misérables", author: "Victor Hugo", genre: "classics", color: "#304060" },
+  { title: "Brave New World", author: "Aldous Huxley", genre: "classics", color: "#a0b0c0" },
+  { title: "A Doll's House", author: "Henrik Ibsen", genre: "classics", color: "#c0c0c0" },
+  { title: "Bound", author: "Benedict Jacka", genre: "fantasy", color: "#6040a0" },
+  { title: "Burned", author: "Benedict Jacka", genre: "fantasy", color: "#8040a0" },
+  { title: "The Long Patrol", author: "Brian Jacques", genre: "children", color: "#8a4020" },
+  { title: "The Legend of Luke", author: "Brian Jacques", genre: "children", color: "#20608a" },
+  { title: "Taggerung", author: "Brian Jacques", genre: "children", color: "#2a2a2a" },
+  { title: "Mossflower", author: "Brian Jacques", genre: "children", color: "#8a6020" },
+  { title: "Lord Brocktree", author: "Brian Jacques", genre: "children", color: "#8a4040" },
+  { title: "Mariel of Redwall", author: "Brian Jacques", genre: "children", color: "#e06020" },
+  { title: "Redwall", author: "Brian Jacques", genre: "children", color: "#c04020" },
+  { title: "Mattimeo", author: "Brian Jacques", genre: "children", color: "#800020" },
+  { title: "Pearls of Lutra", author: "Brian Jacques", genre: "children", color: "#40a060" },
+  { title: "The Outcast of Redwall", author: "Brian Jacques", genre: "children", color: "#208060" },
+  { title: "A Portrait of the Artist as a Young Man", author: "James Joyce", genre: "classics", color: "#606060" },
+  { title: "The Phantom Tollbooth", author: "Norton Juster", genre: "children", color: "#8080c0" },
+  { title: "The Metamorphosis and Other Stories", author: "Franz Kafka", genre: "classics", color: "#606060" },
+  { title: "One Flew Over the Cuckoo's Nest", author: "Ken Kesey", genre: "classics", color: "#204060" },
+  { title: "Flowers for Algernon", author: "Daniel Keyes", genre: "scifi", color: "#406080" },
+
+  // === SHELF 7 ===
+  { title: "The Inferno", author: "Dante Alighieri", genre: "classics", color: "#8a2020" },
+  { title: "21 Balloons", author: "William Pène du Bois", genre: "children", color: "#e0a020" },
+  { title: "Rebecca", author: "Daphne du Maurier", genre: "fiction", color: "#804060" },
+  { title: "The Great Gatsby", author: "F. Scott Fitzgerald", genre: "classics", color: "#c0a020" },
+  { title: "The Physicists", author: "Friedrich Dürrenmatt", genre: "classics", color: "#6060a0" },
+  { title: "Harriet the Spy", author: "Louise Fitzhugh", genre: "children", color: "#e03020" },
+  { title: "Mr. Midshipman Hornblower", author: "C.S. Forester", genre: "fiction", color: "#204080" },
+  { title: "Andrew in Greeley / God Game", author: "Andrew Greeley", genre: "fiction", color: "#d0b060" },
+  { title: "Theodore Boone: Kid Lawyer", author: "John Grisham", genre: "fiction", color: "#d0d040" },
+  { title: "The Broker", author: "John Grisham", genre: "fiction", color: "#404040" },
+  { title: "The Magician King", author: "Lev Grossman", genre: "fantasy", color: "#204060" },
+  { title: "My Lady Jane", author: "Cynthia Hand, Brodi Ashton & Jodi Meadows", genre: "ya", color: "#c06080" },
+  { title: "Nova Swing", author: "M. John Harrison", genre: "scifi", color: "#602080" },
+  { title: "Have Space Suit — Will Travel", author: "Robert A. Heinlein", genre: "scifi", color: "#406080" },
+  { title: "Their Eyes Were Watching God", author: "Zora Neale Hurston", genre: "classics", color: "#c08040" },
+
+  // === SHELF 8 ===
+  { title: "Maximum Ride", author: "James Patterson", genre: "ya", color: "#204060" },
+  { title: "Firestarter", author: "Stephen King", genre: "fiction", color: "#c03020" },
+  { title: "The Poisonwood Bible", author: "Barbara Kingsolver", genre: "fiction", color: "#204020" },
+  { title: "A Separate Peace", author: "John Knowles", genre: "classics", color: "#80a060" },
+  { title: "Sole Survivor", author: "Dean Koontz", genre: "fiction", color: "#e04020" },
+  { title: "The Girl with the Dragon Tattoo", author: "Stieg Larsson", genre: "fiction", color: "#d0e040" },
+  { title: "To Kill a Mockingbird", author: "Harper Lee", genre: "classics", color: "#a09070" },
+  { title: "A Wrinkle in Time", author: "Madeleine L'Engle", genre: "scifi", color: "#4060a0" },
+  { title: "A Wind in the Door", author: "Madeleine L'Engle", genre: "scifi", color: "#6080a0" },
+  { title: "Many Waters", author: "Madeleine L'Engle", genre: "scifi", color: "#8090c0" },
+  { title: "Life of Pi", author: "Yann Martel", genre: "fiction", color: "#e08020" },
+  { title: "Clash of Kings", author: "George R.R. Martin", genre: "fantasy", color: "#a03020" },
+  { title: "I Am Legend", author: "Richard Matheson", genre: "fiction", color: "#203050" },
+  { title: "Palace of Treason", author: "Jason Matthews", genre: "fiction", color: "#c04020" },
+  { title: "The Pushcart War", author: "Jean Merrill", genre: "children", color: "#80a040" },
+  { title: "The Chronicles of Narnia (Complete Set)", author: "C.S. Lewis", genre: "fantasy", color: "#6a4020" },
+
+  // === SHELF 9 ===
+  { title: "The Giver", author: "Lois Lowry", genre: "ya", color: "#6080a0" },
+  { title: "On the Other Side of the Hill", author: "MacLeish & MacBride", genre: "fiction", color: "#808060" },
+  { title: "Faceless Killers", author: "Henning Mankell", genre: "fiction", color: "#404050" },
+  { title: "Nectar in a Sieve", author: "Kamala Markandaya", genre: "classics", color: "#a07040" },
+  { title: "I Am Legend", author: "Richard Matheson", genre: "fiction", color: "#203050" },
+  { title: "The World of Christopher Robin", author: "A.A. Milne", genre: "children", color: "#d0c080" },
+  { title: "The World of Pooh", author: "A.A. Milne", genre: "children", color: "#c0a040" },
+  { title: "Anne of Green Gables Treasury", author: "L.M. Montgomery", genre: "fiction", color: "#406040" },
+
+  // === SHELF 10 ===
+  { title: "The World of Peter Rabbit", author: "Beatrix Potter", genre: "children", color: "#90b060" },
+  { title: "Guards! Guards!", author: "Terry Pratchett", genre: "fantasy", color: "#204020" },
+  { title: "The Subtle Knife", author: "Philip Pullman", genre: "fantasy", color: "#6040a0" },
+  { title: "The Amber Spyglass", author: "Philip Pullman", genre: "fantasy", color: "#c0a040" },
+  { title: "The Fifth of March", author: "Ann Rinaldi", genre: "ya", color: "#c06040" },
+  { title: "A Life in the Day and Other Short Stories", author: "Frank M. Robinson", genre: "fiction", color: "#606060" },
+  { title: "Harry Potter and the Goblet of Fire", author: "J.K. Rowling", genre: "fantasy", color: "#c04020" },
+  { title: "Harry Potter and the Order of the Phoenix", author: "J.K. Rowling", genre: "fantasy", color: "#407080" },
+  { title: "Harry Potter and the Half-Blood Prince", author: "J.K. Rowling", genre: "fantasy", color: "#1a1a1a" },
+  { title: "Harry Potter and the Deathly Hallows", author: "J.K. Rowling", genre: "fantasy", color: "#6a8040" },
+  { title: "Harry Potter and the Chamber of Secrets", author: "J.K. Rowling", genre: "fantasy", color: "#4a7a30" },
+  { title: "Harry Potter and the Cursed Child", author: "Rowling, Tiffany & Thorne", genre: "fantasy", color: "#d0a030" },
+
+  // === SHELF 11 ===
+  { title: "You Suck", author: "Christopher Moore", genre: "humor", color: "#40c0d0" },
+  { title: "69 / Sixty-Nine", author: "Haruki Murakami", genre: "fiction", color: "#c03060" },
+  { title: "A Calculated Risk", author: "Katherine Neville", genre: "fiction", color: "#c0a060" },
+  { title: "Lirael", author: "Garth Nix", genre: "fantasy", color: "#1a1a1a" },
+  { title: "Abhorsen", author: "Garth Nix", genre: "fantasy", color: "#2a2a4a" },
+  { title: "Across the Wall", author: "Garth Nix", genre: "fantasy", color: "#3a3a6a" },
+  { title: "The Things They Carried", author: "Tim O'Brien", genre: "fiction", color: "#506060" },
+  { title: "Mrs. Frisby and the Rats of NIMH", author: "Robert C. O'Brien", genre: "children", color: "#606060" },
+  { title: "The Complete Stories", author: "Flannery O'Connor", genre: "fiction", color: "#e0e0e0" },
+  { title: "Stiletto", author: "Daniel O'Malley", genre: "fiction", color: "#e0e0e0" },
+  { title: "Island of the Blue Dolphins", author: "Scott O'Dell", genre: "children", color: "#4080a0" },
+  { title: "Diary", author: "Chuck Palahniuk", genre: "fiction", color: "#d0d040" },
+  { title: "Animal Farm", author: "George Orwell", genre: "classics", color: "#c08020" },
+  { title: "Invisible Monsters", author: "Chuck Palahniuk", genre: "fiction", color: "#404060" },
+  { title: "Eragon", author: "Christopher Paolini", genre: "fantasy", color: "#204080" },
+  { title: "Eldest", author: "Christopher Paolini", genre: "fantasy", color: "#802040" },
+
+  // === SHELF 12 - HP main series ===
+  { title: "Harry Potter and the Prisoner of Azkaban", author: "J.K. Rowling", genre: "fantasy", color: "#406080" },
+  { title: "Harry Potter and the Philosopher's Stone", author: "J.K. Rowling", genre: "fantasy", color: "#c03020" },
+
+  // === SHELF 13 ===
+  { title: "The Merchant of Venice", author: "William Shakespeare", genre: "classics", color: "#806040" },
+  { title: "King Lear", author: "William Shakespeare", genre: "classics", color: "#806040" },
+  { title: "Hamlet", author: "William Shakespeare", genre: "classics", color: "#806040" },
+  { title: "Frankenstein", author: "Mary Shelley", genre: "classics", color: "#405060" },
+  { title: "The Egypt Game", author: "Zilpha Keatley Snyder", genre: "children", color: "#a06020" },
+  { title: "Heidi", author: "Johanna Spyri", genre: "children", color: "#e0e080" },
+  { title: "Ballet Shoes", author: "Noel Streatfeild", genre: "children", color: "#e06080" },
+  { title: "Dr. Jekyll and Mr. Hyde", author: "Robert Louis Stevenson", genre: "classics", color: "#1a1a1a" },
+  { title: "The Fellowship of the Ring", author: "J.R.R. Tolkien", genre: "fantasy", color: "#204060" },
+  { title: "The Two Towers", author: "J.R.R. Tolkien", genre: "fantasy", color: "#4060a0" },
+  { title: "The Return of the King", author: "J.R.R. Tolkien", genre: "fantasy", color: "#2a5040" },
+  { title: "Women of the Silk", author: "Gail Tsukiyama", genre: "fiction", color: "#406080" },
+  { title: "The Color Purple", author: "Alice Walker", genre: "classics", color: "#7a4080" },
+  { title: "Trainspotting", author: "Irvine Welsh", genre: "fiction", color: "#c03020" },
+  { title: "Once on This Island", author: "Various", genre: "fiction", color: "#204060" },
+
+  // === SHELF 14 - CHILDREN'S / DR. SEUSS ===
+  { title: "Go, Dog, Go!", author: "Dr. Seuss", genre: "children", color: "#e04020" },
+  { title: "The Cat in the Hat", author: "Dr. Seuss", genre: "children", color: "#c03020" },
+  { title: "One Fish Two Fish Red Fish Blue Fish", author: "Dr. Seuss", genre: "children", color: "#4060c0" },
+  { title: "Green Eggs and Ham", author: "Dr. Seuss", genre: "children", color: "#40a040" },
+  { title: "Eggs and Ham", author: "Dr. Seuss", genre: "children", color: "#40a040" },
+  { title: "Because a Little Bug Went Ka-Choo", author: "Dr. Seuss", genre: "children", color: "#e0a040" },
+  { title: "How the Grinch Stole Christmas", author: "Dr. Seuss", genre: "children", color: "#206040" },
+  { title: "Mellilot's Pool", author: "Dr. Seuss", genre: "children", color: "#40a0c0" },
+  { title: "Oh, the Places You'll Go!", author: "Dr. Seuss", genre: "children", color: "#e08020" },
+  { title: "The Lorax", author: "Dr. Seuss", genre: "children", color: "#e05020" },
+  { title: "I Am Not Going to Get Up Today", author: "Dr. Seuss", genre: "children", color: "#e06040" },
+  { title: "My Book House", author: "Various", genre: "children", color: "#408060" },
+  { title: "Trouble with Trolls", author: "Jan Brett", genre: "children", color: "#8060a0" },
+  { title: "Rime of the Ancient Mariner", author: "Samuel Taylor Coleridge", genre: "classics", color: "#204060" },
+  { title: "Olinguito, de la A a Z", author: "Lulu Delacre", genre: "children", color: "#e08040" },
+  { title: "On the Day You Were Born", author: "Debra Frasier", genre: "children", color: "#2080c0" },
+  { title: "Goblins!", author: "Reeve & McIntosh", genre: "children", color: "#c07040" },
+  { title: "Angelina Ballerina", author: "Katharine Holabird", genre: "children", color: "#e080c0" },
+  { title: "Dispatches from the Tenth Circle", author: "The Onion", genre: "humor", color: "#c0c0c0" },
+  { title: "Falling Up", author: "Shel Silverstein", genre: "children", color: "#e0e0e0" },
+  { title: "A Light in the Attic", author: "Shel Silverstein", genre: "children", color: "#e0e0e0" },
+  { title: "Where the Sidewalk Ends", author: "Shel Silverstein", genre: "children", color: "#e0e0e0" },
+  { title: "The Polar Express", author: "Chris Van Allsburg", genre: "children", color: "#204060" },
+
+  // === SHELF 15 ===
+  { title: "Conquerors' Pride", author: "Timothy Zahn", genre: "scifi", color: "#c04020" },
+  { title: "A Fly Went By", author: "Dr. Seuss", genre: "children", color: "#80c040" },
+  { title: "Sex Criminals", author: "Matt Fraction & Chip Kidd", genre: "graphic", color: "#c04060" },
+  { title: "Nutcracker (illustrated)", author: "Various", genre: "children", color: "#c04060" },
+
+  // === SHELF 16 ===
+  { title: "Little House in the Big Woods", author: "Laura Ingalls Wilder", genre: "children", color: "#a07040" },
+  { title: "On the Banks of Plum Creek", author: "Laura Ingalls Wilder", genre: "children", color: "#a08040" },
+  { title: "I Am Charlotte Simmons", author: "Tom Wolfe", genre: "fiction", color: "#204080" },
+  { title: "The Devil's Arithmetic", author: "Jane Yolen", genre: "ya", color: "#8a1a1a" },
+  { title: "Kirsten: An American Girl", author: "Janet Shaw", genre: "children", color: "#c04040" },
+  { title: "Samantha: An American Girl", author: "Susan Adler", genre: "children", color: "#c04040" },
+  { title: "Addy: An American Girl", author: "Connie Porter", genre: "children", color: "#c04040" },
+  { title: "Molly: An American Girl", author: "Valerie Tripp", genre: "children", color: "#c04040" },
+
+  // === ADDITIONAL FROM SHELF 7 MORE ===
+  { title: "The Broker", author: "John Grisham", genre: "fiction", color: "#404040" },
+  { title: "A Room with a View", author: "E.M. Forster", genre: "classics", color: "#a0c080" },
+  { title: "Batman: Forever (novelization)", author: "Various", genre: "fiction", color: "#1a1a1a" },
+  { title: "Nova Swing", author: "M. John Harrison", genre: "scifi", color: "#602080" },
+
+  // === SHELF 9 CONTINUED ===
+  { title: "Life of Pi", author: "Yann Martel", genre: "fiction", color: "#e08020" },
+  { title: "George R.R. Martin - Clash of Kings", author: "George R.R. Martin", genre: "fantasy", color: "#a03020" },
+  { title: "Palace of Treason", author: "Jason Matthews", genre: "fiction", color: "#c04020" },
+];
+
+// Deduplicate
+const seen = new Set();
+const books = BOOKS.filter(b => {
+  const key = b.title + b.author;
+  if (seen.has(key)) return false;
+  seen.add(key);
+  return true;
+});
+
+const GENRE_LABELS = {
+  fiction: "Fiction", fantasy: "Fantasy", scifi: "Sci-Fi",
+  classics: "Classics", children: "Children's", ya: "YA",
+  nonfiction: "Non-Fiction", humor: "Humor", graphic: "Graphic Novel", poetry: "Poetry"
+};
+
+// Group by genre for display
+const GENRE_ORDER = ["fantasy","scifi","fiction","classics","ya","children","nonfiction","humor","graphic","poetry"];
+
+let currentFilter = "all";
+let currentSearch = "";
+
+function render() {
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+
+  let filtered = books.filter(b => {
+    const matchesFilter = currentFilter === "all" || b.genre === currentFilter;
+    const q = currentSearch.toLowerCase();
+    const matchesSearch = !q ||
+      b.title.toLowerCase().includes(q) ||
+      b.author.toLowerCase().includes(q) ||
+      (GENRE_LABELS[b.genre] || "").toLowerCase().includes(q);
+    return matchesFilter && matchesSearch;
+  });
+
+  if (filtered.length === 0) {
+    main.innerHTML = '<p class="no-results">No books found for that search…</p>';
+    return;
+  }
+
+  // Group by genre
+  const grouped = {};
+  filtered.forEach(b => {
+    if (!grouped[b.genre]) grouped[b.genre] = [];
+    grouped[b.genre].push(b);
+  });
+
+  const orderedGenres = GENRE_ORDER.filter(g => grouped[g]);
+
+  orderedGenres.forEach(genre => {
+    const section = document.createElement("div");
+    section.className = "shelf-section";
+
+    const header = document.createElement("div");
+    header.className = "section-header";
+    header.innerHTML = `<h2 class="section-title">${GENRE_LABELS[genre] || genre}</h2><span class="section-count">${grouped[genre].length} book${grouped[genre].length !== 1 ? "s" : ""}</span>`;
+    section.appendChild(header);
+
+    const grid = document.createElement("div");
+    grid.className = "grid";
+
+    grouped[genre].forEach(book => {
+      const card = document.createElement("div");
+      card.className = "book-card";
+      card.innerHTML = `
+        <div class="book-top">
+          <div class="book-spine" style="background:${book.color}"></div>
+          <div>
+            <div class="book-title">${book.title}</div>
+            <div class="book-author">${book.author}</div>
+            <span class="book-tag tag-${book.genre}">${GENRE_LABELS[book.genre] || book.genre}</span>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    section.appendChild(grid);
+    main.appendChild(section);
+  });
+}
+
+function updateStats() {
+  const authors = new Set(books.map(b => b.author));
+  const genres = new Set(books.map(b => b.genre));
+  document.getElementById("total-count").textContent = books.length;
+  document.getElementById("author-count").textContent = authors.size;
+  document.getElementById("genre-count").textContent = genres.size;
+}
+
+// Search
+document.getElementById("search").addEventListener("input", e => {
+  currentSearch = e.target.value;
+  render();
+});
+
+// Filters
+document.getElementById("filters").addEventListener("click", e => {
+  const btn = e.target.closest(".filter-btn");
+  if (!btn) return;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentFilter = btn.dataset.filter;
+  render();
+});
+
+updateStats();
+render();
+</script>
+</body>
+</html>
